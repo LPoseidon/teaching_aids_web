@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOI 自学手册 </title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-junior: #10b981;
+            --primary-senior: #6366f1;
+            --bg: #f8fafc;
+            --sidebar-width: 300px;
+            --sidebar-dark: #0f172a;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+        }
+
+        body {
+            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            scroll-behavior: smooth;
+        }
+
+        /* 侧边栏 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, var(--sidebar-dark) 0%, #1e293b 100%);
+            color: white;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            padding: 30px 0;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+
+        .sidebar-header { padding: 0 25px 20px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 20px; }
+        .sidebar-header h2 { color: #38bdf8; font-size: 1.2rem; margin: 0; }
+        .sidebar-header p { font-size: 0.7rem; color: #94a3b8; margin-top: 5px; }
+
+        .user-rank-box { padding: 15px 25px; background: rgba(255,255,255,0.05); margin: 0 15px 20px; border-radius: 12px; display: flex; align-items: center; gap: 15px; }
+        .rank-icon { width: 45px; height: 45px; background: #38bdf8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .rank-info span { display: block; font-size: 0.75rem; color: #94a3b8; }
+        .rank-info b { font-size: 0.95rem; color: #f1f5f9; }
+
+        .nav-menu { flex: 1; overflow-y: auto; padding: 0 15px; }
+        .nav-section-title { font-size: 0.7rem; color: #64748b; text-transform: uppercase; padding: 10px 15px 5px; }
+        .nav-item { display: flex; align-items: center; padding: 10px 15px; color: #94a3b8; text-decoration: none; font-size: 0.85rem; border-radius: 8px; margin-bottom: 2px; cursor: pointer; transition: 0.2s; }
+        .nav-item:hover { background: rgba(255,255,255,0.1); color: #fff; }
+        .nav-item i { width: 20px; margin-right: 10px; font-size: 0.9rem; }
+
+        .sidebar-footer { padding: 20px 25px; border-top: 1px solid rgba(255,255,255,0.1); }
+        .prog-info { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 8px; }
+        .prog-track { height: 8px; background: #334155; border-radius: 4px; overflow: hidden; }
+        #global-fill { height: 100%; background: linear-gradient(90deg, #38bdf8, #10b981); width: 0%; transition: 0.6s ease; }
+
+        /* 主内容 */
+        .main-content { margin-left: var(--sidebar-width); padding: 40px; flex: 1; }
+        
+        /* 指南卡片（保留原有宗旨与目标） */
+        .guide-card { background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%); color: white; border-radius: 16px; padding: 30px; margin-bottom: 40px; box-shadow: 0 10px 25px rgba(99, 102, 241, 0.2); }
+        .guide-card h1 { margin: 0 0 15px 0; font-size: 1.8rem; }
+        .guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 20px; }
+        .guide-item h5 { margin: 0 0 8px 0; font-size: 1rem; color: #e0e7ff; }
+        .guide-item p { margin: 0; font-size: 0.85rem; line-height: 1.6; opacity: 0.9; }
+
+        .category-title { font-size: 1.8rem; margin-bottom: 30px; padding-bottom: 10px; border-bottom: 2px solid #e2e8f0; display: flex; align-items: center; gap: 15px; }
+        .badge { font-size: 0.8rem; padding: 4px 12px; border-radius: 20px; color: white; }
+        .badge-junior { background: var(--primary-junior); }
+        .badge-senior { background: var(--primary-senior); }
+
+        .phase-card { background: var(--card-bg); border-radius: 16px; padding: 25px; margin-bottom: 40px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); scroll-margin-top: 40px; }
+        .phase-header h3 { font-size: 1.25rem; margin: 0 0 20px; color: #1e293b; border-left: 4px solid var(--primary-junior); padding-left: 15px; }
+        .senior-card .phase-header h3 { border-left-color: var(--primary-senior); }
+
+        /* 技能节点样式 */
+        .skill-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; margin-bottom: 25px; }
+        .skill-node { 
+            background: #f8fafc; border: 1px solid #e2e8f0; padding: 12px; border-radius: 10px; 
+            display: flex; align-items: center; justify-content: space-between; transition: 0.2s; cursor: pointer;
+        }
+        .skill-node:hover { border-color: #6366f1; transform: translateX(5px); background: #fff; }
+        .skill-info { display: flex; align-items: center; flex: 1; overflow: hidden; }
+        .skill-node.completed { background: #ecfdf4; border-color: #10b981; }
+        .skill-node.completed .skill-name { text-decoration: line-through; color: #94a3b8; }
+
+        .tutorial-link { 
+            color: #6366f1; padding: 5px 10px; border-radius: 6px; font-size: 0.85rem;
+            transition: 0.2s; display: flex; align-items: center; gap: 5px; text-decoration: none;
+            background: #f1f5f9; border: 1px solid #e2e8f0; margin-left: 10px; white-space: nowrap;
+        }
+        .tutorial-link:hover { background: #6366f1; color: white; border-color: #6366f1; }
+
+        .check-box { min-width: 16px; width: 16px; height: 16px; border: 2px solid #cbd5e1; border-radius: 4px; margin-right: 10px; position: relative; }
+        .completed .check-box { background: #10b981; border-color: #10b981; }
+        .completed .check-box::after { content: "✓"; color: white; position: absolute; left: 2px; top: -3px; font-weight: bold; font-size: 11px; }
+        .skill-name { font-size: 0.9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+        .problem-box { background: #f1f5f9; padding: 20px; border-radius: 12px; }
+        .prob-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 10px; }
+        .prob-item { background: white; color: #6366f1; text-decoration: none; padding: 8px; border-radius: 8px; font-size: 0.75rem; border: 1px solid #e2e8f0; text-align: center; }
+        .prob-item:hover { border-color: #6366f1; background: #f5f3ff; transform: translateY(-2px); }
+
+        .reset-link { display: block; text-align: center; margin-top: 15px; font-size: 0.7rem; color: #64748b; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="sidebar-header">
+        <h2><i class="fas fa-microchip"></i> NOI  自学手册</h2>
+        <p>基于 NOI 2025 大纲 · 教程集成版</p>
+    </div>
+    <div class="user-rank-box">
+        <div class="rank-icon" id="rank-icon"><i class="fas fa-seedling"></i></div>
+        <div class="rank-info"><span>竞赛段位</span><b id="rank-name">萌新初学者</b></div>
+    </div>
+    <nav class="nav-menu" id="nav-menu"></nav>
+    <div class="sidebar-footer">
+        <div class="prog-info"><span>总进度</span><b id="perc-text">0%</b></div>
+        <div class="prog-track"><div id="global-fill"></div></div>
+        <div class="reset-link" onclick="resetProgress()">重置本地进度</div>
+    </div>
+</aside>
+
+<main class="main-content">
+    <div class="guide-card">
+        <h1>🚀 NOI  备考导航</h1>
+        <div class="guide-grid">
+            <div class="guide-item">
+                <h5><i class="fas fa-bullseye"></i> 我们的宗旨</h5>
+                <p>紧贴 CCF NOI 最新修订大纲，将复杂的算法知识体系化，助力每一位信奥选手建立科学的解题思维。</p>
+            </div>
+            <div class="guide-item">
+                <h5><i class="fas fa-trophy"></i> 核心目标</h5>
+                <p>1. 稳扎入门级 (CSP-J) 基础<br>2. 突破提高级 (CSP-S) 瓶颈<br>3. 实现从知识学习到实战题库的无缝衔接。</p>
+            </div>
+            <div class="guide-item">
+                <h5><i class="fas fa-rocket"></i> 如何使用</h5>
+                <p>点击【卡片】标记进度；<br>点击【📖 教程】直达 OI-Wiki；<br>点击【下方题号】前往洛谷练习。进度自动保存。</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="roadmap-container"></div>
+</main>
+
+<script>
+    // 包含教程跳转链接的数据集
+    const roadmapData = [
+        {
+            category: "入门级 (CSP-J)",
+            badge: "badge-junior",
+            phases: [
+                {
+                    title: "J1：编程基础与环境",
+                    id: "j1",
+                    skills: [
+                        {n: "变量与数据类型", url: "https://oi-wiki.org/lang/basic/"},
+                        {n: "顺序与选择结构", url: "https://oi-wiki.org/lang/branch/"},
+                        {n: "循环结构 (for/while)", url: "https://oi-wiki.org/lang/loop/"},
+                        {n: "位运算基础", url: "https://oi-wiki.org/math/bit/"},
+                        {n: "常用数学库 (cmath)", url: "https://zh.cppreference.com/w/cpp/header/cmath"}
+                    ],
+                    problems: [{id:"P1001",name:"A+B"}, {id:"P1085",name:"不高兴津津"}, {id:"P1421",name:"小鱼把戏"}, {id:"P1909",name:"买铅笔"}, {id:"P1089",name:"储蓄计划"}, {id:"P1425",name:"小鱼游泳"}, {id:"P5706",name:"再分肥宅水"}, {id:"P5711",name:"闰年判断"}, {id:"P5717",name:"三角形分类"}, {id:"P5719",name:"分类平均"}, {id:"P5723",name:"质数口袋"}]
+                },
+                {
+                    title: "J2：逻辑与模块化",
+                    id: "j2",
+                    skills: [
+                        {n: "一维/二维数组", url: "https://oi-wiki.org/lang/array/"},
+                        {n: "字符串操作 (string)", url: "https://oi-wiki.org/lang/string/"},
+                        {n: "函数与递归基础", url: "https://oi-wiki.org/lang/func/"},
+                        {n: "结构体与模拟", url: "https://oi-wiki.org/lang/struct/"},
+                        {n: "高精度计算基础", url: "https://oi-wiki.org/math/bignum/"}
+                    ],
+                    problems: [{id:"P1042",name:"乒乓球"}, {id:"P1307",name:"数字反转"}, {id:"P1567",name:"最高气温"}, {id:"P1047",name:"校门外树"}, {id:"P1055",name:"ISBN号码"}, {id:"P5733",name:"大转换"}, {id:"P1308",name:"统计单词"}, {id:"P5015",name:"标题统计"}, {id:"P1601",name:"高精A+B"}, {id:"P2141",name:"珠心算"}, {id:"P1177",name:"排序模板"}]
+                },
+                {
+                    title: "J3：基础算法初步",
+                    id: "j3",
+                    skills: [
+                        {n: "前缀和与差分", url: "https://oi-wiki.org/basic/prefix-sum/"},
+                        {n: "二分查找与答案", url: "https://oi-wiki.org/basic/binary/"},
+                        {n: "贪心算法基础", url: "https://oi-wiki.org/basic/greedy/"},
+                        {n: "DFS 搜索基础", url: "https://oi-wiki.org/search/dfs/"},
+                        {n: "BFS 搜索基础", url: "https://oi-wiki.org/search/bfs/"}
+                    ],
+                    problems: [{id:"P2249",name:"查找"}, {id:"P1873",name:"砍树"}, {id:"P1223",name:"接水"}, {id:"P1090",name:"合并果子"}, {id:"P1219",name:"八皇后"}, {id:"P1135",name:"奇怪电梯"}, {id:"P1443",name:"马遍历"}, {id:"P1157",name:"组合枚举"}, {id:"P1036",name:"选数"}, {id:"P1678",name:"高考"}, {id:"P3817",name:"吃糖"}]
+                }
+            ]
+        },
+        {
+            category: "提高级 (CSP-S / NOIP)",
+            badge: "badge-senior",
+            phases: [
+                {
+                    title: "S1：标准模板库 STL",
+                    id: "s1",
+                    skills: [
+                        {n: "Stack/Queue 容器", url: "https://oi-wiki.org/lang/stl/stack/"},
+                        {n: "Set/Map 关联容器", url: "https://oi-wiki.org/lang/stl/map/"},
+                        {n: "Priority Queue 堆", url: "https://oi-wiki.org/lang/stl/priority_queue/"},
+                        {n: "STL 进阶算法", url: "https://oi-wiki.org/lang/stl/algorithm/"}
+                    ],
+                    problems: [{id:"P3378",name:"堆模板"}, {id:"P1160",name:"队列安排"}, {id:"P1739",name:"表达式"}, {id:"P4305",name:"不重数字"}, {id:"P1914",name:"凯撒密码"}, {id:"P5266",name:"学籍管理"}, {id:"P1540",name:"机器翻译"}, {id:"P1102",name:"A-B数对"}, {id:"P3405",name:"Cities"}, {id:"P1168",name:"中位数"}, {id:"P1628",name:"合并序列"}]
+                },
+                {
+                    title: "S2：进阶数据结构",
+                    id: "s2",
+                    skills: [
+                        {n: "并查集 (DSU)", url: "https://oi-wiki.org/ds/dsu/"},
+                        {n: "树状数组 (BIT)", url: "https://oi-wiki.org/ds/bit/"},
+                        {n: "线段树 (Segment Tree)", url: "https://oi-wiki.org/ds/seg/"},
+                        {n: "最近公共祖先 (LCA)", url: "https://oi-wiki.org/graph/lca/"},
+                        {n: "ST 表 (RMQ)", url: "https://oi-wiki.org/ds/sparse-table/"}
+                    ],
+                    problems: [{id:"P3367",name:"并查集"}, {id:"P3374",name:"BIT-1"}, {id:"P3368",name:"BIT-2"}, {id:"P3372",name:"线段树1"}, {id:"P3373",name:"线段树2"}, {id:"P2580",name:"Trie点名"}, {id:"P3379",name:"LCA模板"}, {id:"P1886",name:"滑动窗口"}, {id:"P2024",name:"食物链"}, {id:"P1531",name:"I Hate It"}, {id:"P3865",name:"ST表"}]
+                },
+                {
+                    title: "S3：动态规划与图论",
+                    id: "s3",
+                    skills: [
+                        {n: "背包 DP 全解", url: "https://oi-wiki.org/dp/knapsack/"},
+                        {n: "区间 DP 算法", url: "https://oi-wiki.org/dp/interval/"},
+                        {n: "Dijkstra 最短路", url: "https://oi-wiki.org/graph/shortest-path/"},
+                        {n: "最小生成树 (MST)", url: "https://oi-wiki.org/graph/mst/"},
+                        {n: "树形/状压 DP", url: "https://oi-wiki.org/dp/tree/"}
+                    ],
+                    problems: [{id:"P1048",name:"采药"}, {id:"P1616",name:"疯狂采药"}, {id:"P1049",name:"装箱"}, {id:"P1439",name:"LCS"}, {id:"P4779",name:"最短路"}, {id:"P3366",name:"生成树"}, {id:"P1352",name:"舞会"}, {id:"P1115",name:"最大子段"}, {id:"P1776",name:"多重背包"}, {id:"P2014",name:"选课"}, {id:"P1880",name:"石子合并"}]
+                },
+                {
+                    title: "S4：数学与数论",
+                    id: "s4",
+                    skills: [
+                        {n: "质数筛法 (欧拉筛)", url: "https://oi-wiki.org/math/sieve/"},
+                        {n: "扩展欧几里得 (Exgcd)", url: "https://oi-wiki.org/math/gcd/"},
+                        {n: "快速幂与逆元", url: "https://oi-wiki.org/math/inverse/"},
+                        {n: "组合数学基础", url: "https://oi-wiki.org/math/combination/"}
+                    ],
+                    problems: [{id:"P3383",name:"线性筛"}, {id:"P1082",name:"同余方程"}, {id:"P1226",name:"快速幂"}, {id:"P3811",name:"逆元"}, {id:"P2613",name:"有理取余"}, {id:"P3390",name:"矩阵快幂"}, {id:"P1495",name:"中国剩余"}, {id:"P4057",name:"晨跑"}, {id:"P2822",name:"组合数"}, {id:"P1865",name:"A%B"}, {id:"P1017",name:"进制"}]
+                }
+            ]
+        }
+    ];
+
+    const storageKey = 'noi_2025_roadmap_final';
+
+    function init() {
+        const container = document.getElementById('roadmap-container');
+        const navMenu = document.getElementById('nav-menu');
+        let html = '';
+        let navHtml = '';
+
+        roadmapData.forEach((cat, cIdx) => {
+            navHtml += `<div class="nav-section-title">${cat.category}</div>`;
+            html += `<div class="category-title">${cat.category} <span class="badge ${cat.badge}">NOI 2025</span></div>`;
+            
+            cat.phases.forEach((phase, pIdx) => {
+                const cardClass = cIdx === 1 ? 'senior-card' : '';
+                html += `
+                    <section class="phase-card ${cardClass}" id="${phase.id}">
+                        <div class="phase-header"><h3>${phase.title}</h3></div>
+                        <div class="skill-grid">
+                            ${phase.skills.map((s, sIdx) => `
+                                <div class="skill-node" onclick="toggleSkill('${cIdx}-${pIdx}-${sIdx}')" id="node-${cIdx}-${pIdx}-${sIdx}">
+                                    <div class="skill-info">
+                                        <div class="check-box"></div>
+                                        <span class="skill-name">${s.n}</span>
+                                    </div>
+                                    <a href="${s.url}" class="tutorial-link" target="_blank" onclick="event.stopPropagation()">
+                                        <i class="fas fa-book"></i> 教程
+                                    </a>
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div class="problem-box">
+                            <div class="prob-grid">
+                                ${phase.problems.map(p => `<a href="https://www.luogu.com.cn/problem/${p.id}" target="_blank" class="prob-item">${p.id}<br>${p.name}</a>`).join('')}
+                            </div>
+                        </div>
+                    </section>
+                `;
+                navHtml += `<div class="nav-item" onclick="document.getElementById('${phase.id}').scrollIntoView()"><i class="fas fa-caret-right"></i><span>${phase.title}</span></div>`;
+            });
+        });
+
+        container.innerHTML = html;
+        navMenu.innerHTML = navHtml;
+        updateUI();
+    }
+
+    function toggleSkill(id) {
+        let data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        data[id] = !data[id];
+        localStorage.setItem(storageKey, JSON.stringify(data));
+        updateUI();
+    }
+
+    function updateUI() {
+        const data = JSON.parse(localStorage.getItem(storageKey) || '{}');
+        let total = 0, done = 0;
+
+        roadmapData.forEach((cat, cIdx) => {
+            cat.phases.forEach((phase, pIdx) => {
+                phase.skills.forEach((_, sIdx) => {
+                    total++;
+                    const id = `${cIdx}-${pIdx}-${sIdx}`;
+                    const el = document.getElementById(`node-${id}`);
+                    if (data[id]) { done++; el.classList.add('completed'); } 
+                    else { el.classList.remove('completed'); }
+                });
+            });
+        });
+
+        const perc = Math.round((done / total) * 100) || 0;
+        document.getElementById('global-fill').style.width = perc + '%';
+        document.getElementById('perc-text').innerText = perc + '%';
+        
+        const rankName = document.getElementById('rank-name');
+        const rankIcon = document.getElementById('rank-icon');
+        if (perc < 30) { rankName.innerText = "萌新初学者"; rankIcon.innerHTML = '<i class="fas fa-seedling"></i>'; }
+        else if (perc < 60) { rankName.innerText = "入门组选手"; rankIcon.innerHTML = '<i class="fas fa-medal"></i>'; }
+        else if (perc < 90) { rankName.innerText = "提高组主力"; rankIcon.innerHTML = '<i class="fas fa-fire"></i>'; }
+        else { rankName.innerText = "NOI 准大神"; rankIcon.innerHTML = '<i class="fas fa-crown"></i>'; }
+    }
+
+    function resetProgress() {
+        if(confirm('重置将清除所有学习进度，确定吗？')) { localStorage.removeItem(storageKey); updateUI(); }
+    }
+
+    init();
+</script>
+</body>
+</html>

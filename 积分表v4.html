@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智慧课堂积分系统 v4.0</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-light: #eef2ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --gray: #64748b;
+            --bg: #f8fafc;
+        }
+        body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); margin: 0; padding: 20px; color: #1e293b; }
+        .app-container { max-width: 1000px; margin: 0 auto; background: white; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); padding: 25px; }
+
+        /* 顶部看板 */
+        .dashboard-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 25px; border-bottom: 1px solid #f1f5f9; padding-bottom: 20px; }
+        .lesson-info { background: var(--primary-light); padding: 15px; border-radius: 12px; border: 1px solid var(--primary); }
+        .lesson-info h3 { margin: 0 0 10px 0; font-size: 14px; color: var(--primary); }
+
+        /* 功能按钮组 */
+        .action-btns { display: flex; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .btn { padding: 8px 16px; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: 0.2s; display: flex; align-items: center; gap: 5px; }
+        .btn-p { background: var(--primary); color: white; }
+        .btn-s { background: var(--success); color: white; }
+        .btn-w { background: var(--warning); color: white; }
+        .btn-export { background: #334155; color: white; }
+        /* 搜索与添加 */
+        .tool-bar { display: grid; grid-template-columns: 2fr 1fr; gap: 15px; margin-bottom: 20px; }
+        input { padding: 10px 14px; border: 2px solid #e2e8f0; border-radius: 8px; outline: none; }
+        input:focus { border-color: var(--primary); }
+        /* 表格 */
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 12px; background: #f8fafc; color: var(--gray); font-size: 13px; }
+        td { padding: 15px 12px; border-bottom: 1px solid #f1f5f9; }
+
+        .rank { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-weight: bold; background: #f1f5f9; }
+        .top1 { background: #ffd700; color: #856404; }
+
+        .name-link { font-weight: bold; color: var(--primary); cursor: pointer; text-decoration: none; }
+        .name-link:hover { text-decoration: underline; }
+        .score-box { display: flex; align-items: center; gap: 8px; }
+        .input-score { width: 50px; text-align: center; }
+        .circle-btn { width: 28px; height: 28px; border-radius: 50%; border: none; color: white; cursor: pointer; }
+        /* 弹窗 */
+        .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .modal { background: white; padding: 25px; border-radius: 16px; width: 90%; max-width: 500px; max-height: 80vh; overflow-y: auto; }
+        .history-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .tag { font-size: 11px; background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: var(--gray); }
+        /* 动画提示 */
+        #msg-tip { position: fixed; top: 20px; right: 20px; background: var(--success); color: white; padding: 10px 20px; border-radius: 8px; display: none; animation: slideIn 0.3s; }
+        @keyframes slideIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    </style>
+</head>
+<body>
+<div id="msg-tip">操作成功</div>
+<div class="app-container">
+    <div class="dashboard-header">
+        <div>
+            <h1>📊 课堂积分管理系统</h1>
+            <div class="action-btns">
+                <button class="btn btn-w" onclick="luckyDraw()">🎯 随机抽人</button>
+                <button class="btn btn-s" onclick="batchAdd()">组/全班加分</button>
+                <button class="btn btn-export" onclick="exportData()">📥 导出Excel</button>
+                <button class="btn" style="background:#94a3b8; color:white;" onclick="resetAll()">🔄 重置</button>
+            </div>
+        </div>
+        <div class="lesson-info">
+            <h3>当前课时设置</h3>
+            <input type="text" id="currentLesson" value="第一课时" placeholder="输入课时/环节名" style="width:150px">
+        </div>
+    </div>
+    <div class="tool-bar">
+        <input type="text" id="search" placeholder="🔍 快速查找学生名字..." oninput="render()">
+        <div style="display:flex; gap:5px">
+            <input type="text" id="newName" placeholder="新学生" style="width:100%">
+            <button class="btn btn-p" onclick="addStudent()">添加</button>
+        </div>
+    </div>
+    <table>
+        <thead>
+            <tr>
+                <th width="50">排名</th>
+                <th>姓名</</th>
+                <th width="100">总分</th>
+                <th width="260">手动积分操作</th>
+                <th width="80">管理</th>
+            </tr>
+        </thead>
+        <tbody id="listBody"></tbody>
+    </table>
+</div>
+<div id="modalOverlay" class="overlay">
+    <div class="modal">
+        <h3 id="modalTitle">积分明细</h3>
+        <div id="historyContent"></div>
+        <button class="btn btn-p" style="width:100%; margin-top:15px" onclick="closeModal()">关闭</button>
+    </div>
+</div>
+<script>
+    let students = JSON.parse(localStorage.getItem('edu_v4_data')) || [
+        { name: "张三", score: 0, logs: [] },
+        { name: "李四", score: 0, logs: [] }
+    ];
+    // --- 核心逻辑 ---
+    function updateScore(name, isPlus, customVal = null) {
+        const student = students.find(s => s.name === name);
+        const lesson = document.getElementById('currentLesson').value || '未命名环节';
+        const valInput = document.getElementById(`in-${name}`);
+        const scoreVal = customVal !== null ? customVal : (parseInt(valInput.value) || 0);
+
+        if (student) {
+            const change = isPlus ? scoreVal : -scoreVal;
+            student.score += change;
+            student.logs.unshift({
+                time: new Date().toLocaleString('zh-CN', { hour12: false }),
+                lesson: lesson,
+                change: change,
+                total: student.score
+            });
+            save();
+            render();
+            showTip(`${name} ${change > 0 ? '+' : ''}${change} 分 (${lesson})`);
+        }
+    }
+    // --- 新功能：全班/当前搜索结果批量加分 ---
+    function batchAdd() {
+        const val = parseInt(prompt("请输入给当前列表中所有人增加的分数：", "1"));
+        if (!isNaN(val)) {
+            const keyword = document.getElementById('search').value.toLowerCase();
+            students.forEach(s => {
+                if (s.name.includes(keyword)) {
+                    updateScore(s.name, true, val);
+                }
+            });
+        }
+    }
+    // --- 新功能：随机点名 ---
+    function luckyDraw() {
+        if (students.length === 0) return;
+        const randomStudent = students[Math.floor(Math.random() * students.length)];
+        alert(`🎉 幸运学生是：${randomStudent.name}！请准备回答问题。`);
+        // 高亮一下这个学生 (可选)
+        document.getElementById('search').value = randomStudent.name;
+        render();
+    }
+    // --- 新功能：数据导出 (CSV) ---
+    function exportData() {
+        let csvContent = "\uFEFF姓名,总积分,时间,课时,分值变动\n";
+        students.forEach(s => {
+            if (s.logs.length === 0) {
+                csvContent += `${s.name},${s.score},---,---,---\n`;
+            } else {
+                s.logs.forEach(l => {
+                    csvContent += `${s.name},${s.score},${l.time},${l.lesson},${l.change}\n`;
+                });
+            }
+        });
+        const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `课堂积分表_${new Date().toLocaleDateString()}.csv`;
+        link.click();
+    }
+    // --- 基础渲染 ---
+    function save() { localStorage.setItem('edu_v4_data', JSON.stringify(students)); }
+    function addStudent() {
+        const input = document.getElementById('newName');
+        const name = input.value.trim();
+        if (name && !students.find(s => s.name === name)) {
+            students.push({ name, score: 0, logs: [] });
+            input.value = '';
+            save(); render();
+        }
+    }
+    function render() {
+        const kw = document.getElementById('search').value.toLowerCase();
+        const body = document.getElementById('listBody');
+        const sorted = [...students].sort((a,b) => b.score - a.score);
+        body.innerHTML = sorted.filter(s => s.name.toLowerCase().includes(kw)).map((s, i) => {
+            const rank = sorted.findIndex(item => item.name === s.name) + 1;
+            return `
+                <tr>
+                    <td><div class="rank ${rank === 1 ? 'top1' : ''}">${rank}</div></td>
+                    <td><a class="name-link" onclick="showHistory('${s.name}')">${s.name}</a></td>
+                    <td><strong style="color:var(--primary); font-size:1.2rem">${s.score}</strong></td>
+                    <td>
+                        <div class="score-box">
+                            <button class="circle-btn" style="background:var(--danger)" onclick="updateScore('${s.name}', false)">-</button>
+                            <input type="number" id="in-${s.name}" class="input-score" value="1">
+                            <button class="circle-btn" style="background:var(--success)" onclick="updateScore('${s.name}', true)">+</button>
+                            <button class="btn" style="padding:4px 8px; font-size:12px" onclick="updateScore('${s.name}', true, 5)">+5</button>
+                        </div>
+                    </td>
+                    <td><button onclick="del('${s.name}')" style="background:none; border:none; color:var(--gray); cursor:pointer">删除</button></td>
+                </tr>
+            `;
+        }).join('');
+    }
+    function showHistory(name) {
+        const s = students.find(x => x.name === name);
+        document.getElementById('modalTitle').innerText = `${name} 积分明细`;
+        document.getElementById('historyContent').innerHTML = s.logs.map(l => `
+            <div class="history-row">
+                <span><span class="tag">${l.lesson}</span> <small>${l.time}</small></span>
+                <b style="color:${l.change>=0?'var(--success)':'var(--danger)'}">${l.change >= 0 ? '+' : ''}${l.change}</b>
+            </div>
+        `).join('') || '暂无历史记录';
+        document.getElementById('modalOverlay').style.display = 'flex';
+    }
+    function closeModal() { document.getElementById('modalOverlay').style.display = 'none'; }
+    function del(name) { if(confirm('确定删除?')) { students = students.filter(s => s.name !== name); save(); render(); } }
+    function resetAll() { if(confirm('警告：将清空所有人的积分和日志！')) { students.forEach(s => { s.score = 0; s.logs = []; }); save(); render(); } }
+    function showTip(txt) {
+        const tip = document.getElementById('msg-tip');
+        tip.innerText = txt; tip.style.display = 'block';
+        setTimeout(() => tip.style.display = 'none', 2000);
+    }
+    render();
+</script>
+</body>
+</html>
